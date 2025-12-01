@@ -15,6 +15,22 @@ from utils import (
 )
 
 
+def _parse_version_string(version: str) -> dict[str, str]:
+    """Convert a MAJOR.MINOR.BUILD.PATCH string into a component dict."""
+    if not version:
+        return {}
+
+    parts = [chunk.strip() for chunk in str(version).split(".")]
+    if len(parts) != 4:
+        return {}
+
+    if not all(part.isdigit() for part in parts):
+        return {}
+
+    keys = ("MAJOR", "MINOR", "BUILD", "PATCH")
+    return {key: value for key, value in zip(keys, parts)}
+
+
 @dataclass
 class BuildContext:
     """Simple dataclass to hold all build state"""
@@ -77,6 +93,8 @@ class BuildContext:
 
                 # Construct chromium_version as MAJOR.MINOR.BUILD.PATCH
                 self.chromium_version = f"{version_dict['MAJOR']}.{version_dict['MINOR']}.{version_dict['BUILD']}.{version_dict['PATCH']}"
+        elif not version_dict:
+            version_dict = _parse_version_string(self.chromium_version)
 
         if not self.nxtscape_version:
             # Read from NXTSCAPE_VERSION file
